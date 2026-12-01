@@ -7,9 +7,22 @@ corrige d'après les mesures.
 
 ## Installation
 
-Copier ce dossier dans `.claude/skills/figma-svg-integration/` d'un projet, ou dans
-`~/.claude/skills/` pour tous ses projets. Dans un plugin, il va dans
-`plugins/<plugin>/skills/figma-svg-integration/` et s'invoque alors `/<plugin>:figma-svg-integration`.
+**Claude Code (marketplace)** — le skill s'invoque alors `/figma-svg-integration:figma-svg-integration` :
+
+```text
+/plugin marketplace add underscoDe/agent-skills
+/plugin install figma-svg-integration@agent-skills
+```
+
+**Autres agents (Codex, Cursor…)** avec la CLI `skills` :
+
+```bash
+npx skills add underscoDe/agent-skills --skill figma-svg-integration
+```
+
+**À la main** : copier ce dossier dans `.claude/skills/figma-svg-integration/` d'un projet, ou
+dans `~/.claude/skills/` pour tous ses projets (le zip est joint à chaque
+[release](https://github.com/underscoDe/agent-skills/releases)).
 
 Prérequis sur le poste : Chrome ou Chromium, Node ≥ 22, Python 3, ImageMagick 7 (`magick`).
 Aucune dépendance npm ou pip.

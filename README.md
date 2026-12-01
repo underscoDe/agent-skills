@@ -1,5 +1,7 @@
 # Agent Skills
 
+[![Validate skills](https://github.com/underscoDe/agent-skills/actions/workflows/validate.yml/badge.svg)](https://github.com/underscoDe/agent-skills/actions/workflows/validate.yml)
+
 A collection of [Agent Skills](https://docs.claude.com/en/docs/claude-code/skills) for
 Claude Code and other coding agents that read `SKILL.md` files (Codex, Cursor, Gemini CLI…).
 
