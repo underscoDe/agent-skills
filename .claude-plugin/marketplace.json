@@ -1,0 +1,23 @@
+{
+  "name": "agent-skills",
+  "owner": {
+    "name": "Arsene Awounou",
+    "url": "https://github.com/underscoDe"
+  },
+  "metadata": {
+    "description": "Agent Skills by underscoDe for Claude Code: front-end integration, design-to-code and more.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "figma-svg-integration",
+      "description": "Turns a Figma page exported as SVG into code in your front-end project, pixel-close, then checks it against the mockup and across breakpoints.",
+      "version": "1.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/figma-svg-integration"],
+      "category": "development",
+      "keywords": ["figma", "svg", "design-to-code", "frontend", "pixel-perfect", "responsive"]
+    }
+  ]
+}
