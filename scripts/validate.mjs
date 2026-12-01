@@ -7,7 +7,8 @@ import { join } from "node:path";
 const root = new URL("..", import.meta.url).pathname;
 const skillsDir = join(root, "skills");
 const marketplace = JSON.parse(readFileSync(join(root, ".claude-plugin/marketplace.json"), "utf8"));
-const listed = new Set(marketplace.plugins.flatMap((p) => p.skills ?? []).map((s) => s.replace(/^\.\//, "")));
+// Each plugin installs one skill: its source is the skill folder itself.
+const listed = new Set(marketplace.plugins.map((p) => String(p.source).replace(/^\.\//, "")));
 
 const errors = [];
 const skills = readdirSync(skillsDir, { withFileTypes: true }).filter((d) => d.isDirectory());
@@ -19,7 +20,7 @@ for (const { name } of skills) {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name)) fail("folder name must be lowercase with dashes");
   for (const file of ["SKILL.md", "README.md", "CHANGELOG.md"])
     if (!existsSync(join(dir, file))) fail(`missing ${file}`);
-  if (!listed.has(`skills/${name}`)) fail("not listed in .claude-plugin/marketplace.json");
+  if (!listed.has(`skills/${name}`)) fail(`no plugin with source "./skills/${name}" in .claude-plugin/marketplace.json`);
   if (!existsSync(join(dir, "SKILL.md"))) continue;
 
   const frontmatter = readFileSync(join(dir, "SKILL.md"), "utf8").match(/^---\n([\s\S]*?)\n---/);

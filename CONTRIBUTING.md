@@ -19,7 +19,9 @@ asked and what happened. For `figma-svg-integration`, the output of
 2. Fill in `SKILL.md`: `name` must equal the folder name; `description` says what the
    skill does **and when to use it** — that is what the agent reads to decide to load it.
 3. Write `README.md` and `CHANGELOG.md`.
-4. Add the skill to `.claude-plugin/marketplace.json` and to the catalog in `README.md`.
+4. Add a plugin to `.claude-plugin/marketplace.json` with `"source": "./skills/<skill-name>"`,
+   `"strict": false` and `"skills": ["./"]` (copy the existing entry), so installing it brings
+   only this skill. Add the skill to the catalog in `README.md`.
 5. Run `node scripts/validate.mjs`.
 
 ## Releases
