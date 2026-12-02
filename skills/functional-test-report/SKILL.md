@@ -1,98 +1,102 @@
 ---
 name: functional-test-report
-description: Mène les tests fonctionnels de bout en bout d'un ticket sur une application web, dans le navigateur intégré de Claude Code, puis rédige un rapport de tests condensé en français, avec captures et vidéos, prêt à coller dans un ticket (GitLab, GitHub ou autre). À utiliser quand l'utilisateur demande un rapport de tests, un rapport de test fonctionnel, une recette ou les preuves de fin de ticket.
-argument-hint: "[ticket collé ou numéro]"
+description: Runs a ticket's end-to-end functional tests on a web app in Claude Code's built-in browser, checks results against the API, then writes a condensed test report with screenshots and videos, ready to paste into a GitLab, GitHub or other ticket. Use when the user asks for a test report, a functional test report, QA evidence or end-of-ticket proof (also "rapport de tests", "rapport de test fonctionnel", "recette").
+argument-hint: "[pasted ticket or number]"
 ---
 
-# Rapport de tests fonctionnels
+# Functional test report
 
-Ce skill teste lui-même un ticket dans le navigateur intégré, puis rédige le rapport. Il est générique : tout ce qui est propre à un projet (URL, API, comptes, statuts métier, recettes) vient d'un fichier de configuration du projet.
+This skill tests a ticket itself in the built-in browser, then writes the report. It is generic: everything specific to a project (URLs, API, accounts, business statuses, recipes) comes from a project config file.
 
-## Configuration du projet
+## Project config
 
-Au démarrage, charger la configuration du projet testé, dans cet ordre :
-1. `.claude/functional-test-report.md` à la racine du dépôt testé ;
-2. `functional-test-report/<nom-du-depot>.md` dans le dossier de configuration de Claude Code de l'utilisateur (`$CLAUDE_CONFIG_DIR`, ou `~/.claude` s'il n'est pas défini).
+At startup, load the config of the project under test, in this order:
+1. `.claude/functional-test-report.md` at the root of the tested repository;
+2. `functional-test-report/<repo-name>.md` in the user's Claude Code config directory (`$CLAUDE_CONFIG_DIR`, or `~/.claude` if it is not set).
 
-Si aucune n'existe, proposer d'en créer une à partir de `reference/config-template.md`, de préférence à l'emplacement 2, et ne rien tester avant qu'elle soit remplie. Ne jamais deviner une URL, un endpoint, un compte ou une règle métier.
+If neither exists, offer to create one from `reference/config-template.md`, preferably at location 2, and test nothing until it is filled in. Never guess a URL, an endpoint, an account or a business rule.
 
-Dans la suite, « la config » désigne ce fichier. Ses consignes propres au projet (recettes, repères DOM, préférences de l'utilisateur) priment sur les valeurs par défaut de ce skill.
+Below, "the config" means this file. Its project-specific instructions (recipes, DOM landmarks, user preferences, report language) take precedence over this skill's defaults.
 
-## Règles absolues
+## Report language
 
-- Ne jamais saisir de mot de passe. Si l'écran de connexion apparaît, ou s'il faut changer de rôle, demander à l'utilisateur de se connecter dans le volet, puis attendre.
-- Le jeton d'authentification lu dans la page sert uniquement aux `fetch` lancés depuis la page. Ne jamais le retourner, l'afficher, le copier ni l'écrire. Les snippets de `reference/snippets.md` ne renvoient que les champs utiles.
-- Ne jamais lire, afficher ni copier le contenu d'un `.env` ou d'un secret.
-- Les lectures (`GET`, schéma OpenAPI) se font sans demander. Toute action qui modifie des données exige un oui de l'utilisateur juste avant, en nommant l'action et son effet (« Soumettre `<dossier>` : il changera de statut et ne sera plus réutilisable pour ce test. »). Cela vaut pour une sauvegarde, une soumission, l'envoi d'un commentaire, la suppression ou le remplacement d'un fichier, et tout `POST`/`PATCH`/`PUT`/`DELETE` lancé à la main, même s'il doit échouer (par exemple un `409` attendu).
-- Ne jamais remettre une donnée dans un état antérieur ni en créer une sans accord. Si aucune donnée de test n'est dans l'état voulu, s'arrêter et le dire.
-- Une limite de l'outil n'est pas une anomalie du produit. Exemples : le sélecteur de fichier système, un onglet `blob:` non affiché, les requêtes vers une API sur un autre domaine invisibles dans l'onglet réseau, le curseur simulé dans les vidéos.
-- Rapporter ce qui a été réellement observé. Un scénario non mené est « non testé », jamais « conforme ».
-- Utiliser des données de test réalistes, conformes aux préférences indiquées dans la config.
+Write the report in the language set in the config (`Report language`). If none is set, use the language the user writes in. The fixed wording of the template (verdicts, section titles, "Evidence:") is translated into that language, or taken from the config if it gives it.
 
-## Déroulé
+## Hard rules
 
-### 1. Préalables
-- Ticket : il doit être collé dans la conversation. Sinon, le demander. Ne jamais deviner son numéro.
-- Contexte git : branche (`git branch --show-current`), commit (`git rev-parse --short HEAD`), modifications locales non commitées (`git status --short`). Ce contexte reste à usage interne (résumé final) : il ne figure pas dans le rapport.
-- Diff du ticket : `git diff <branche d'intégration de la config>...HEAD --stat`, plus le diff du worktree. Si `git fetch` échoue en silence (par exemple SSH bloqué dans le bac à sable), le dire à l'utilisateur au lieu de comparer à une base périmée.
-- Démarrer le front indiqué dans la config (`preview_start` avec le nom de sa configuration de lancement ; ce n'est pas un build). Vérifier qu'aucune page de connexion n'est affichée et noter le rôle connecté.
-- Taille du volet : garder celle du volet et ne pas utiliser `resize_window`. Une taille forcée donne quand même des captures de la largeur du volet, avec un texte plus petit.
+- Never type a password. If the login screen appears, or a role change is needed, ask the user to sign in in the pane, then wait.
+- The auth token read in the page is only used by `fetch` calls run from the page. Never return, display, copy or write it. The snippets in `reference/snippets.md` only return the useful fields.
+- Never read, display or copy the contents of a `.env` file or any secret.
+- Reads (`GET`, OpenAPI schema) need no approval. Any action that changes data needs the user's yes right before it, naming the action and its effect ("Submit `<record>`: its status will change and it can no longer be used for this test."). This covers a save, a submission, sending a comment, deleting or replacing a file, and any `POST`/`PATCH`/`PUT`/`DELETE` run by hand, even one expected to fail (for example an expected `409`).
+- Never put data back into an earlier state or create data without approval. If no test data is in the required state, stop and say so.
+- A tool limitation is not a product defect. Examples: the system file picker, a `blob:` tab that does not display, requests to an API on another domain missing from the network tab, the simulated cursor in videos.
+- Report what was actually observed. A scenario that was not run is "not tested", never "passed".
+- Use realistic test data, following the preferences in the config.
 
-### 2. Proposer les scénarios, puis attendre la validation
-À partir du ticket et du diff, proposer une liste courte. Pour chaque scénario, indiquer :
-- le but et le rôle ;
-- l'état de donnée requis ;
-- les étapes et le résultat attendu ;
-- les actions qui modifient des données ;
-- s'il mérite une vidéo (parcours en plusieurs étapes).
+## Steps
 
-Ne rien exécuter avant la réponse de l'utilisateur.
+### 1. Prerequisites
+- Ticket: it must be pasted in the conversation. Otherwise, ask for it. Never guess its number.
+- Git context: branch (`git branch --show-current`), commit (`git rev-parse --short HEAD`), uncommitted local changes (`git status --short`). This context is for internal use only (final summary): it does not appear in the report.
+- Ticket diff: `git diff <integration branch from the config>...HEAD --stat`, plus the working tree diff. If `git fetch` fails silently (for example SSH blocked in the sandbox), tell the user instead of comparing against a stale base.
+- Start the front end named in the config (`preview_start` with the name of its launch configuration; this is not a build). Check that no login page is shown and note the signed-in role.
+- Pane size: keep the pane's own size and do not use `resize_window`. A forced size still yields screenshots as wide as the pane, with smaller text.
 
-### 3. Vérifier le contrat
-Si la config indique un schéma OpenAPI, le lire (snippet `schema`) et confirmer que ce dont le ticket dépend est déployé : champs, endpoints, codes de réponse. Le rapport n'a pas de section dédiée. Un écart, y compris une description périmée, devient une ligne d'« Anomalies » côté backend. Une confirmation utile passe dans le scénario concerné.
+### 2. Propose the scenarios, then wait for approval
+From the ticket and the diff, propose a short list. For each scenario, give:
+- the goal and the role;
+- the required data state;
+- the steps and the expected result;
+- the actions that change data;
+- whether it deserves a video (multi-step flow).
 
-### 4. Choisir les données de test
-Lister les données visibles par le compte connecté, avec leur état : recettes de la config, ou snippet `api` avec un endpoint trouvé dans le schéma. Proposer la donnée à utiliser pour chaque scénario. Si un scénario consomme une donnée (soumission, changement de statut), le signaler, car les scénarios suivants en demanderont une autre.
+Run nothing before the user answers.
 
-### 5. Exécuter
-Pour chaque scénario :
-- Attendre le chargement : après une navigation ou un rechargement, la page peut d'abord afficher des squelettes, et une inspection immédiate donne de faux négatifs. Avant toute vérification du DOM ou toute capture, attendre qu'un élément attendu soit présent (snippet `wait-dom`).
-- Attente d'un traitement côté backend (analyse, file de tâches) : `javascript_tool` s'arrête à 45 s et le `sleep` en avant-plan est bloqué dans Bash. Utiliser le snippet `wait-status`, qui interroge par tranches de moins de 40 s, et le relancer jusqu'à l'état voulu.
-- Captures aux moments clés (état initial, action, résultat), avec des modales et des messages d'erreur lisibles. Avant de retenir une capture, la regarder. Si elle montre un jeton ou un e-mail personnel, la masquer (`convert in.jpg -fill black -draw "rectangle x0,y0 x1,y1" out.jpg`) ou la refaire.
-- Chaque capture renvoyée par l'outil est un fichier `.jpg` dont le chemin figure dans le résultat (`[Image: source: …]`). Le copier aussitôt sous `preuves/<ticket>-<scenario>-<NN>-<etape>.jpg`, par exemple `42-resoumission-03-modale-commentaire.jpg`. Slugs en kebab-case sans accents, `NN` sur deux chiffres.
-- Dépôt de fichier : le navigateur intégré ne sait pas ouvrir le sélecteur système. Utiliser le snippet `upload`, qui crée un `File` et le place dans l'`input[type=file]` visé. Repérer l'input avec `read_page` ou `find`, ou grâce aux repères DOM de la config.
-- Pilotage : viser les éléments par `ref` (`find`, `read_page`) plutôt que par coordonnées. Les coordonnées ne valent plus rien après un changement de page, et la taille du volet change d'elle-même. Dans un champ texte, cliquer par `ref`, saisir, puis vérifier la valeur ou le compteur affiché, car une saisie peut être doublée.
-- Lien qui ouvre une URL `blob:` : ne pas cliquer tel quel, car le navigateur intégré déclenche une fenêtre d'enregistrement chez l'utilisateur. Lancer d'abord le snippet `blob-intercept`, cliquer, lire l'appel enregistré, puis recharger la page pour rétablir `window.open`.
-- Vérification API après chaque action significative, avec le snippet `api`, en ne gardant que les champs utiles. `read_network_requests` ne voit pas les appels vers une API hébergée sur un autre domaine que le front : dans ce cas, ne pas s'en servir comme preuve.
-- Vidéo, pour les scénarios marqués à la validation :
-  - Avant le parcours, demander à l'utilisateur de lancer l'enregistreur d'écran de son système (sous GNOME : Ctrl+Maj+Alt+R, zone ou fenêtre Claude), puis de répondre « go ». Terminer le tour.
-  - Avant le « go », injecter le snippet `cursor-overlay`. Le réinjecter après chaque navigation ou rechargement.
-  - Au « go », mener le parcours sans pause inutile. Avant chaque étape, appeler `window.__caption('Étape N : …')`, et laisser environ une seconde entre deux actions. En fin de parcours, appeler `window.__caption('')`.
-  - Pour une capture fixe prise pendant un parcours filmé, appeler d'abord `window.__overlay(false)`, puis `window.__overlay(true)`.
-  - Ensuite, demander dans un même message d'arrêter l'enregistrement et, si l'étape suivante en demande un, l'accord pour la lancer.
-  - Sous GNOME, la vidéo est rangée dans `~/Videos/Screencasts/` sous le nom `Screencast From <date> <heure>.mp4`. Copier le fichier le plus récent, après vérification de son horodatage, sous `preuves/<ticket>-<scenario>-video.mp4`.
-- Contrôle facultatif d'une vidéo : extraire 2 ou 3 images (`ffmpeg -ss <secondes> -i video.mp4 -frames:v 1 -vf scale=960:-1 frame.jpg`, dans le bac à sable et non dans `preuves/`). Les regarder pour vérifier le curseur, les bandeaux et l'absence de données sensibles. La durée est donnée par `ffprobe`.
-- Consigner au fil de l'eau toute donnée modifiée : changement de statut, fichier ajouté ou supprimé.
+### 3. Check the contract
+If the config gives an OpenAPI schema, read it (`schema` snippet) and confirm that what the ticket depends on is deployed: fields, endpoints, response codes. The report has no dedicated section for this. A gap, including an outdated description, becomes a backend line under "Anomalies". A useful confirmation goes into the relevant scenario.
 
-### 6. Rédiger
-Écrire `rapport.md` dans le dossier de sortie de la config (`<dossier>/<ticket>/`, jamais dans le dépôt testé), au format condensé de `reference/report-template.md`. Si la config cite un rapport de référence, le relire pour le ton et la longueur.
+### 4. Pick the test data
+List the data visible to the signed-in account, with its state: recipes from the config, or the `api` snippet with an endpoint found in the schema. Propose the data to use for each scenario. If a scenario uses up a record (submission, status change), say so, because later scenarios will need another one.
 
-Règles de rédaction :
-- Pas de bavardage : chaque phrase apporte un fait observé, un verdict ou une preuve.
-- En-tête réduit au rôle, au compte de test et à la donnée de test avec son identifiant et son statut de départ. Pas de date, d'environnement, de branche, de commit ni de mention des modifications locales.
-- Scénarios en deux à quatre phrases, puis le verdict, puis « Preuves : `…` ».
-- Une section vide est supprimée, sauf « Anomalies ».
-- Pas de section « Limites de l'outil ». Une limite n'apparaît que si elle a empêché une vérification : le scénario est alors « Non testé », avec la raison en une phrase.
+### 5. Run
+For each scenario:
+- Wait for loading: after a navigation or a reload, the page may first show skeletons, and an immediate inspection gives false negatives. Before any DOM check or screenshot, wait for an expected element to be present (`wait-dom` snippet).
+- Waiting for backend processing (analysis, job queue): `javascript_tool` stops after 45 s and a foreground `sleep` is blocked in Bash. Use the `wait-status` snippet, which polls in batches of under 40 s, and run it again until the expected state is reached.
+- Screenshots at key moments (initial state, action, result), with readable modals and error messages. Look at each screenshot before keeping it. If it shows a token or a personal email address, mask it (`convert in.jpg -fill black -draw "rectangle x0,y0 x1,y1" out.jpg`) or take it again.
+- Each screenshot returned by the tool is a `.jpg` file whose path is given in the result (`[Image: source: …]`). Copy it right away to `evidence/<ticket>-<scenario>-<NN>-<step>.jpg`, for example `42-resubmission-03-comment-modal.jpg`. Kebab-case slugs without accents, `NN` on two digits.
+- File upload: the built-in browser cannot open the system file picker. Use the `upload` snippet, which creates a `File` and puts it in the target `input[type=file]`. Find the input with `read_page` or `find`, or through the DOM landmarks in the config.
+- Driving the page: target elements by `ref` (`find`, `read_page`) rather than by coordinates. Coordinates are useless after a page change, and the pane size changes on its own. In a text field, click by `ref`, type, then check the value or the character counter shown, because input can be doubled.
+- Link that opens a `blob:` URL: do not click it as is, because the built-in browser triggers a save dialog on the user's side. Run the `blob-intercept` snippet first, click, read the recorded call, then reload the page to restore `window.open`.
+- API check after each significant action, with the `api` snippet, keeping only the useful fields. `read_network_requests` does not see calls to an API hosted on a different domain from the front end: in that case, do not use it as evidence.
+- Video, for the scenarios flagged at approval:
+  - Before the flow, ask the user to start their system's screen recorder (on GNOME: Ctrl+Shift+Alt+R, area or Claude window), then to reply "go". End the turn.
+  - Before the "go", inject the `cursor-overlay` snippet. Inject it again after each navigation or reload.
+  - On "go", run the flow without needless pauses. Before each step, call `window.__caption('Step N: …')`, and leave about one second between two actions. At the end of the flow, call `window.__caption('')`.
+  - For a still screenshot taken during a recorded flow, call `window.__overlay(false)` first, then `window.__overlay(true)`.
+  - Then, in a single message, ask the user to stop the recording and, if the next step needs one, for approval to run it.
+  - On GNOME, the video is saved in `~/Videos/Screencasts/` as `Screencast From <date> <time>.mp4`. Copy the most recent file, after checking its timestamp, to `evidence/<ticket>-<scenario>-video.mp4`.
+- Optional video check: extract 2 or 3 frames (`ffmpeg -ss <seconds> -i video.mp4 -frames:v 1 -vf scale=960:-1 frame.jpg`, in the sandbox, not in `evidence/`). Look at them to check the cursor, the captions and that no sensitive data shows. `ffprobe` gives the duration.
+- Log every data change as it happens: status change, file added or deleted.
 
-Résumer ensuite à l'utilisateur : verdicts par scénario, anomalies, données modifiées, contexte git, chemin du rapport et liste des preuves avec leur taille (`ls -la preuves/`).
+### 6. Write
+Write `report.md` in the output folder from the config (`<folder>/<ticket>/`, never in the tested repository), in the condensed format of `reference/report-template.md`. If the config points to a reference report, read it for tone and length.
 
-### 7. Proposer la livraison (facultatif)
-En fin de déroulé, proposer sans l'imposer :
-- Compression, seulement si une vidéo est lourde. Réglage par défaut, en conservant l'original : `ffmpeg -i <video>.mp4 -vcodec libx264 -crf 30 -an -vf scale='min(1280,iw)':-2 -movflags +faststart <video>-compressee.mp4`. Il a donné moins de 0,5 Mo pour une vidéo d'interface d'environ 80 s.
-- Version prête pour une forge (GitLab, GitHub ou autre) : l'utilisateur téléverse les preuves et colle ici les liens obtenus. Le skill produit alors une copie du rapport (`rapport-<forge>.md`, par exemple `rapport-gitlab.md`), sans en changer le texte, sauf pour les preuves :
-  - dans chaque scénario, « Preuves : `…`. » devient « Preuves ci-dessous. », suivi d'un paragraphe par preuve, dans l'ordre où elles étaient citées ;
-  - le Markdown est repris tel que la forge l'a fourni (par exemple avec les attributs `{width=… height=…}` de GitLab). Si seule une URL est fournie, écrire `![<nom du fichier>](<lien>)`, y compris pour une vidéo, que GitLab affiche comme un lecteur ;
-  - une vidéo citée `<x>-video.mp4` correspond au lien de `<x>-video-compressee.mp4` quand c'est la version compressée qui a été téléversée ;
-  - une preuve citée ailleurs que sous « Preuves » (par exemple dans « Anomalies ») garde son nom entre backticks.
+Writing rules:
+- No filler: each sentence gives an observed fact, a verdict or a piece of evidence.
+- Header limited to the role, the test account and the test data with its identifier and starting status. No date, environment, branch, commit or mention of local changes.
+- Scenarios in two to four sentences, then the verdict, then "Evidence: `…`".
+- An empty section is removed, except "Anomalies".
+- No "tool limitations" section. A limitation only appears if it prevented a check: the scenario is then "Not tested", with the reason in one sentence.
 
-  Vérifier ensuite que chaque lien fourni a été placé et qu'aucune preuve citée n'est restée sans lien. Annoncer le décompte (« 24 fournis, 24 placés, 0 manquant »), en nommant les écarts s'il y en a.
+Then summarize for the user: verdict per scenario, anomalies, data changed, git context, report path and list of evidence files with their size (`ls -la evidence/`).
+
+### 7. Offer delivery (optional)
+At the end, offer without imposing:
+- Compression, only if a video is heavy. Default setting, keeping the original: `ffmpeg -i <video>.mp4 -vcodec libx264 -crf 30 -an -vf scale='min(1280,iw)':-2 -movflags +faststart <video>-compressed.mp4`. It gave under 0.5 MB for an interface video of about 80 s.
+- A version ready for a forge (GitLab, GitHub or other): the user uploads the evidence and pastes the resulting links here. The skill then produces a copy of the report (`report-<forge>.md`, for example `report-gitlab.md`), without changing its text, except for the evidence:
+  - in each scenario, "Evidence: `…`." becomes "Evidence below.", followed by one paragraph per file, in the order they were cited;
+  - the Markdown is kept exactly as the forge returned it (for example with GitLab's `{width=… height=…}` attributes). If only a URL is given, write `![<file name>](<link>)`, including for a video, which GitLab renders as a player;
+  - a video cited as `<x>-video.mp4` matches the link of `<x>-video-compressed.mp4` when the compressed version was uploaded;
+  - a file cited outside "Evidence" (for example under "Anomalies") keeps its name in backticks.
+
+  Then check that every link provided was placed and that no cited file was left without a link. Announce the count ("24 provided, 24 placed, 0 missing"), naming any gaps.

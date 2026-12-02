@@ -1,65 +1,67 @@
-# Modèle de rapport (format condensé)
+# Report template (condensed format)
 
-Si la config du projet cite un rapport de référence, le relire avant de rédiger, pour le ton et la longueur.
+Write the report in the report language (see `SKILL.md`). The fixed wording below (section titles, verdicts, "Evidence:") is translated into that language, or taken from the config if it gives it.
 
-Pas de bavardage : chaque phrase apporte un fait observé, un verdict ou une preuve. Pas de tableau, pas de case à cocher, pas de bloc de commandes. Identifiants, endpoints et noms de fichiers entre backticks, ce qui évite aussi les mentions involontaires sur la forge.
+If the project config points to a reference report, read it before writing, for tone and length.
 
-Une section vide est supprimée. Seule exception : « Anomalies » est toujours présente (« Front : rien à signaler. »).
+No filler: each sentence gives an observed fact, a verdict or a piece of evidence. No tables, no checkboxes, no command blocks. Identifiers, endpoints and file names in backticks, which also avoids accidental mentions on the forge.
 
----
-
-## Rapport de tests : ticket #<numéro> – <titre court>
-
-Rôle <rôle>, compte « <compte de test> ». <Type de donnée> « <nom> » (`<identifiant>`), en statut `<statut de départ>`, <état de départ en quelques mots>. <Données d'appoint : « <nom> », « <nom> ».>
-
-<L'en-tête s'arrête là : ni date, ni environnement, ni branche, ni commit, ni modifications locales.>
-
-### Scénarios
-
-#### <N>. <Titre court>
-
-<Deux à quatre phrases : ce qui a été fait et ce qui a été observé. Un code HTTP ou un message d'API seulement s'il prouve quelque chose, par exemple « refusée (`409`, message traduit) ».> Conforme. Preuves : `<fichier1.jpg>`, `<fichier2.jpg>`<, `<video.mp4>`>.
-
-<Verdict : « Conforme. », « Non conforme. » ou « Non testé. ». Une limite de l'outil n'apparaît dans le rapport que si elle a empêché une vérification : le scénario est alors « Non testé », avec la raison en une phrase. Sans preuve, omettre « Preuves : ».>
-
-### Anomalies
-
-Front : <rien à signaler. | une ligne par anomalie>
-
-Backend, <gravité> :
-- <une ligne par anomalie ; étapes de reproduction seulement si elles ne sont pas évidentes ; preuve citée si elle existe>.
-
-<Gravités : bloquante, majeure, mineure. Regrouper les anomalies par origine (front, backend), puis par gravité.>
-
-### Données modifiées
-
-<Une ou deux phrases : données dont l'état a changé, données revenues à leur état initial, données qui ne peuvent plus servir pour ce test.>
+An empty section is removed. The only exception: "Anomalies" is always present ("Front end: nothing to report.").
 
 ---
 
-## Exemple fictif
+## Test report: ticket #<number> – <short title>
 
-## Rapport de tests : ticket #128 – Annulation d'une commande
+Role <role>, account "<test account>". <Data type> "<name>" (`<identifier>`), with status `<starting status>`, <starting state in a few words>. <Supporting data: "<name>", "<name>".>
 
-Rôle client, compte « Client Test1 ». Commande « CMD-1042 » (`7f3c9a2e`), en statut `preparing`, avec trois articles.
+<The header stops there: no date, environment, branch, commit or local changes.>
 
-### Scénarios
+### Scenarios
 
-#### 1. Annulation avec motif
+#### <N>. <Short title>
 
-« Annuler la commande » ouvre une fenêtre dont le bouton « Confirmer » reste désactivé tant que le motif est vide. Après confirmation, la commande passe « Annulée » et le remboursement apparaît dans l'historique. Conforme. Preuves : `128-annulation-01-motif-vide.jpg`, `128-annulation-02-commande-annulee.jpg`, `128-annulation-video.mp4`.
+<Two to four sentences: what was done and what was observed. An HTTP code or an API message only if it proves something, for example "rejected (`409`, translated message)".> Passed. Evidence: `<file1.jpg>`, `<file2.jpg>`<, `<video.mp4>`>.
 
-#### 2. Annulation d'une commande expédiée
-
-Une annulation forcée par l'API sur une commande expédiée est refusée (`409`, message traduit) et la commande reste « Expédiée ». Conforme.
+<Verdict: "Passed.", "Failed." or "Not tested.". A tool limitation only appears in the report if it prevented a check: the scenario is then "Not tested", with the reason in one sentence. With no evidence, leave out "Evidence:".>
 
 ### Anomalies
 
-Front : rien à signaler.
+Front end: <nothing to report. | one line per anomaly>
 
-Backend, mineure :
-- la documentation OpenAPI de `POST /orders/{id}/cancel/` ne mentionne pas le `409`.
+Backend, <severity>:
+- <one line per anomaly; reproduction steps only if they are not obvious; evidence cited if any>.
 
-### Données modifiées
+<Severities: blocker, major, minor. Group anomalies by origin (front end, backend), then by severity.>
 
-`CMD-1042` est désormais annulée et ne peut plus servir à ce test.
+### Data changed
+
+<One or two sentences: data whose state changed, data back to its initial state, data that can no longer be used for this test.>
+
+---
+
+## Fictional example
+
+## Test report: ticket #128 – Order cancellation
+
+Role customer, account "Test Customer1". Order "ORD-1042" (`7f3c9a2e`), with status `preparing`, three items.
+
+### Scenarios
+
+#### 1. Cancellation with a reason
+
+"Cancel order" opens a dialog whose "Confirm" button stays disabled while the reason is empty. After confirming, the order becomes "Cancelled" and the refund shows in the history. Passed. Evidence: `128-cancellation-01-empty-reason.jpg`, `128-cancellation-02-order-cancelled.jpg`, `128-cancellation-video.mp4`.
+
+#### 2. Cancelling a shipped order
+
+A cancellation forced through the API on a shipped order is rejected (`409`, translated message) and the order stays "Shipped". Passed.
+
+### Anomalies
+
+Front end: nothing to report.
+
+Backend, minor:
+- the OpenAPI documentation of `POST /orders/{id}/cancel/` does not mention the `409`.
+
+### Data changed
+
+`ORD-1042` is now cancelled and can no longer be used for this test.

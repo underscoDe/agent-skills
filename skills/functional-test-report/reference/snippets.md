@@ -1,18 +1,18 @@
-# Snippets pour `javascript_tool`
+# Snippets for `javascript_tool`
 
-Tous s'exécutent dans la page de l'application, avec l'utilisateur connecté. Aucun ne renvoie le jeton : ne jamais les modifier pour qu'ils le fassent.
+They all run in the app's page, with the user signed in. None of them returns the token: never change them so they do.
 
-Les valeurs entre chevrons viennent de la config du projet :
-- `<API_BASE>` : URL de base de l'API ;
-- `<SCHEMA_URL>` : URL du schéma OpenAPI ;
-- `<TOKEN_KEY>` : clé du jeton dans le `localStorage` ;
-- `<AUTH_SCHEME>` : schéma de l'en-tête `Authorization`, en général `Bearer`.
+Values in angle brackets come from the project config:
+- `<API_BASE>`: the API base URL;
+- `<SCHEMA_URL>`: the OpenAPI schema URL;
+- `<TOKEN_KEY>`: the token key in `localStorage`;
+- `<AUTH_SCHEME>`: the `Authorization` header scheme, usually `Bearer`.
 
-Si l'application s'authentifie par cookie, retirer l'en-tête `Authorization` et ajouter `credentials: 'include'` aux `fetch`.
+If the app authenticates with a cookie, remove the `Authorization` header and add `credentials: 'include'` to the `fetch` calls.
 
 ## schema
 
-Charge le schéma OpenAPI et ne renvoie que la partie utile. Adapter `needle` et `pick`.
+Loads the OpenAPI schema and returns only the useful part. Adapt `needle` and `pick`.
 
 ```js
 const res = await fetch('<SCHEMA_URL>');
@@ -20,32 +20,32 @@ const text = await res.text();
 let schema;
 try { schema = JSON.parse(text); } catch { schema = null; }
 // The schema may be served as YAML: fall back to a text search.
-const needle = '<nom d’un schéma ou d’un champ>';
+const needle = '<schema or field name>';
 if (!schema) {
   const i = text.indexOf(needle);
   ({ status: res.status, format: 'text', excerpt: i < 0 ? null : text.slice(i, i + 1500) });
 } else {
   const pick = {
-    paths: Object.keys(schema.paths).filter((p) => p.includes('<fragment de chemin>')),
+    paths: Object.keys(schema.paths).filter((p) => p.includes('<path fragment>')),
     component: schema.components?.schemas?.[needle],
   };
   ({ status: res.status, format: 'json', ...pick });
 }
 ```
 
-Si la réponse est du YAML, essayer d'ajouter `?format=json` à l'URL (accepté par certains backends, dont Django REST Framework avec drf-spectacular).
+If the response is YAML, try adding `?format=json` to the URL (accepted by some backends, including Django REST Framework with drf-spectacular).
 
 ## api
 
-Appel authentifié. `path` est relatif à `<API_BASE>` et doit venir du schéma ou de la config, jamais d'une supposition. Le snippet renvoie le statut HTTP et uniquement les champs listés dans `fields` (chemins séparés par des points).
+Authenticated call. `path` is relative to `<API_BASE>` and must come from the schema or the config, never from a guess. The snippet returns the HTTP status and only the fields listed in `fields` (dot-separated paths).
 
-En cas de `401` : le client HTTP de l'application rafraîchit souvent le jeton lui-même, mais pas ce snippet. Recharger la page ou naviguer dans l'application pour que le jeton soit renouvelé, puis relancer.
+On a `401`: the app's HTTP client often refreshes the token itself, but this snippet does not. Reload the page or navigate in the app so the token is renewed, then run it again.
 
 ```js
 const path = '<endpoint>';
 const method = 'GET'; // Any other method requires the user's explicit approval first.
 const body = undefined;
-const fields = ['<champ>', '<objet.champ>'];
+const fields = ['<field>', '<object.field>'];
 
 const token = localStorage.getItem('<TOKEN_KEY>');
 const res = await fetch(`<API_BASE>${path}`, {
@@ -66,14 +66,14 @@ const out = typeof data === 'object' && data !== null && fields.length
 ({ status: res.status, data: out });
 ```
 
-Pour une liste, mettre `fields` à `[]`, puis réduire le résultat avant de le renvoyer (par exemple `data.results.map(({ id, name, status }) => ({ id, name, status }))`), pour ne pas ramener de données inutiles.
+For a list, set `fields` to `[]`, then reduce the result before returning it (for example `data.results.map(({ id, name, status }) => ({ id, name, status }))`), so no needless data comes back.
 
 ## wait-dom
 
-Attend qu'un texte attendu apparaisse dans la page (fin des squelettes), dans la limite de 15 s.
+Waits for an expected text to appear in the page (end of skeletons), for up to 15 s.
 
 ```js
-const text = '<texte attendu, par exemple un libellé qui n’apparaît qu’une fois les données chargées>';
+const text = '<expected text, for example a label that only shows once the data is loaded>';
 const timeoutMs = 15000;
 const start = Date.now();
 const isPresent = () => document.body.innerText.includes(text);
@@ -85,12 +85,12 @@ while (!isPresent() && Date.now() - start < timeoutMs) {
 
 ## wait-status
 
-Interroge un champ jusqu'à la valeur attendue, en moins de 40 s par appel, car `javascript_tool` s'arrête à 45 s. Si `done` vaut `false`, relancer le snippet.
+Polls a field until it has the expected value, in under 40 s per call, because `javascript_tool` stops after 45 s. If `done` is `false`, run the snippet again.
 
 ```js
-const path = '<endpoint de la ressource>';
-const field = '<champ de statut>';
-const expected = ['<valeur attendue>'];
+const path = '<resource endpoint>';
+const field = '<status field>';
+const expected = ['<expected value>'];
 const attempts = 7;
 const delayMs = 5000;
 
@@ -110,7 +110,7 @@ for (let i = 0; i < attempts; i++) {
 
 ## blob-intercept
 
-À lancer juste avant de cliquer sur un lien qui ouvre une URL `blob:`. Le snippet intercepte `window.open` et les clics sur `a[href^="blob:"]` pour qu'aucune fenêtre ne s'ouvre, et ne garde que le début de l'URL. Après le clic, lire `window.__openCalls`, puis recharger la page pour rétablir `window.open`.
+Run it just before clicking a link that opens a `blob:` URL. The snippet intercepts `window.open` and clicks on `a[href^="blob:"]` so no window opens, and keeps only the start of the URL. After the click, read `window.__openCalls`, then reload the page to restore `window.open`.
 
 ```js
 window.__openCalls = [];
@@ -127,19 +127,19 @@ document.addEventListener('click', (event) => {
 ({ ok: true });
 ```
 
-Après le clic :
+After the click:
 
 ```js
 window.__openCalls;
 ```
 
-Le résultat attendu est un appel dont `url` commence par `blob:`. Si la liste est vide, l'ouverture passe par un autre mécanisme : le noter, sans conclure à une anomalie.
+The expected result is a call whose `url` starts with `blob:`. If the list is empty, the file opens through another mechanism: note it, without concluding there is a defect.
 
 ## cursor-overlay
 
-Pour les vidéos seulement. Les clics du navigateur intégré sont des événements envoyés à la page, et un enregistreur d'écran ne filme que le vrai pointeur du système. Ce snippet dessine donc un faux pointeur qui suit les événements de souris, un cercle à chaque clic, un bandeau d'étape (`window.__caption(texte)`, avec `''` pour le masquer) et un contour temporaire (`window.__flash(element)`). `window.__overlay(false)` masque tout le dispositif, par exemple avant une capture fixe, et `window.__overlay(true)` le réaffiche.
+For videos only. The built-in browser's clicks are events sent to the page, and a screen recorder only films the real system pointer. So this snippet draws a fake pointer that follows mouse events, a ring on each click, a step caption (`window.__caption(text)`, with `''` to hide it) and a temporary outline (`window.__flash(element)`). `window.__overlay(false)` hides all of it, for example before a still screenshot, and `window.__overlay(true)` shows it again.
 
-À injecter juste avant chaque parcours filmé, puis après chaque navigation ou rechargement, car l'overlay vit dans la page. Rien n'est modifié dans le dépôt.
+Inject it just before each recorded flow, then after each navigation or reload, because the overlay lives in the page. Nothing is changed in the repository.
 
 ```js
 if (!window.__cursorOverlay) {
@@ -189,16 +189,16 @@ if (!window.__cursorOverlay) {
 ({ ok: true });
 ```
 
-Vérifié en conditions réelles avec l'enregistreur GNOME : le navigateur intégré envoie des `mousemove` avant les clics, donc le pointeur se déplace ; le cercle, le contour `__flash` et le bandeau `__caption` sont visibles dans la vidéo ; l'enchaînement `__overlay(false)`, capture, `__overlay(true)` fonctionne. Si le bandeau (`bottom: 72px`) masque un pied de page de l'application, ajuster `bottom`.
+Checked in real conditions with the GNOME recorder: the built-in browser sends `mousemove` events before clicks, so the pointer moves; the ring, the `__flash` outline and the `__caption` banner show in the video; the `__overlay(false)`, screenshot, `__overlay(true)` sequence works. If the caption (`bottom: 72px`) hides a footer of the app, adjust `bottom`.
 
 ## upload
 
-Place un fichier généré dans un `input[type=file]`. `selector` doit cibler l'input visé. `rowSelector` (repères DOM de la config, facultatif) désigne l'élément à entourer pendant une vidéo. Type `pdf` (PDF minimal valide d'une page) ou `txt`.
+Puts a generated file into an `input[type=file]`. `selector` must target the input. `rowSelector` (DOM landmarks from the config, optional) is the element to outline during a video. Type `pdf` (a valid one-page minimal PDF) or `txt`.
 
 ```js
-const selector = '<sélecteur de l’input>';
-const rowSelector = '<sélecteur de la ligne, ou chaîne vide>';
-const fileName = '<nom-de-fichier-realiste>.pdf';
+const selector = '<input selector>';
+const rowSelector = '<row selector, or empty string>';
+const fileName = '<realistic-file-name>.pdf';
 const kind = 'pdf';
 
 function buildPdf() {
@@ -226,7 +226,7 @@ if (!input) {
 } else {
   const file = kind === 'pdf'
     ? new File([buildPdf()], fileName, { type: 'application/pdf' })
-    : new File(['<contenu texte réaliste>\n'], fileName, { type: 'text/plain' });
+    : new File(['<realistic text content>\n'], fileName, { type: 'text/plain' });
   const dt = new DataTransfer();
   dt.items.add(file);
   input.files = dt.files;

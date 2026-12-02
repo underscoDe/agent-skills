@@ -5,8 +5,10 @@
 - `functional-test-report` 1.0.0 is released: commit `d6c20ff` on `main`, tag
   `functional-test-report-v1.0.0`, GitHub release with the skill zip. The "Validate skills"
   CI passes.
+- `functional-test-report` 1.1.0 (English translation, configurable report language) is
+  ready on `main`, not yet released.
 - `figma-svg-integration` 1.1.0 is unchanged. The catalog version in
-  `.claude-plugin/marketplace.json` is now 1.1.0.
+  `.claude-plugin/marketplace.json` is now 1.1.1.
 
 ## Decisions
 
@@ -15,7 +17,9 @@
   `.claude/functional-test-report.md` of the tested repository, then in
   `functional-test-report/<repo>.md` of the Claude Code config directory. No internal data
   from an employer or client goes into this repository.
-- Skill names and file names are in English. The content of both current skills is in French.
+- Everything in this repository is in English, except the content of `figma-svg-integration`,
+  which is still in French. `functional-test-report` is in English since 1.1.0; its report
+  language is set per project.
 - Report format: condensed. The header only gives the role, the test account and the test
   data with its starting status. Scenarios take two to four sentences. There is no "tool
   limitations" section. The "Anomalies" section is always present.

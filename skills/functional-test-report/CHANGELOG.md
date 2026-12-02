@@ -1,21 +1,29 @@
 # Changelog
 
+## 1.1.0 — 2026-12-02
+
+### Changed
+
+- The skill, its references, README and changelog are now in English.
+- The report language is set per project (`Report language` in the config), defaulting to
+  the language the user writes in. The fixed wording of the template is translated into it.
+- Default output names are now in English: `report.md`, `evidence/`, `-compressed` suffix for
+  compressed videos. The config can override them.
+
 ## 1.0.0 — 2026-12-02
 
-### Ajouté
+### Added
 
-- Première version publique, issue de deux campagnes de tests réelles sur une application
-  web React avec une API REST.
-- `SKILL.md` : déroulé en sept étapes (préalables, scénarios validés avant exécution, contrat
-  OpenAPI, choix des données, exécution, rédaction, livraison facultative) et garde-fous
-  (pas de mot de passe, jeton jamais exposé, accord avant toute écriture).
-- Configuration par projet, cherchée dans le dépôt testé puis dans le dossier de
-  configuration de Claude Code, avec le modèle `reference/config-template.md`.
-- `reference/report-template.md` : rapport condensé (en-tête réduit au rôle, au compte et à la
-  donnée de test, scénarios en deux à quatre phrases, anomalies par origine et gravité,
-  données modifiées).
-- `reference/snippets.md` : `schema`, `api`, `wait-dom`, `wait-status`, `blob-intercept`,
-  `cursor-overlay` (curseur, clics et légendes visibles dans les vidéos) et `upload` (PDF
-  minimal valide ou texte).
-- Livraison facultative : compression des vidéos avec `ffmpeg` et copie du rapport avec les
-  liens fournis par la forge, avec contrôle du nombre de liens placés.
+- First public release, born from two real test campaigns on a React web app with a REST API.
+- `SKILL.md`: seven steps (prerequisites, scenarios approved before running, OpenAPI contract,
+  data choice, run, writing, optional delivery) and safeguards (no password, token never
+  exposed, approval before any write).
+- Per-project config, looked up in the tested repository, then in the Claude Code config
+  directory, with the `reference/config-template.md` template.
+- `reference/report-template.md`: condensed report (header limited to role, account and test
+  data, scenarios in two to four sentences, anomalies by origin and severity, data changed).
+- `reference/snippets.md`: `schema`, `api`, `wait-dom`, `wait-status`, `blob-intercept`,
+  `cursor-overlay` (cursor, clicks and captions visible in videos) and `upload` (valid
+  minimal PDF or text).
+- Optional delivery: video compression with `ffmpeg` and a copy of the report with the links
+  returned by the forge, with a count of placed links.
