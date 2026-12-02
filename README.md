@@ -14,6 +14,7 @@ reference files the agent runs or reads. Skills are versioned independently and 
 | Skill | What it does | Language | Version |
 | --- | --- | --- | --- |
 | [figma-svg-integration](skills/figma-svg-integration) | Turns a Figma page exported as SVG into code in your front-end project (React, Next.js, Vue, Astro, Angular…), pixel-close, then checks it against the mockup and across breakpoints. | French | 1.1.0 |
+| [functional-test-report](skills/functional-test-report) | Runs a ticket's end-to-end functional tests in Claude Code's built-in browser, checks results against the API, then writes a condensed test report with screenshots and videos, ready to paste into a GitLab or GitHub ticket. Needs the Claude desktop app. | French | 1.0.0 |
 
 ## Install
 
@@ -22,6 +23,7 @@ reference files the agent runs or reads. Skills are versioned independently and 
 ```text
 /plugin marketplace add underscoDe/agent-skills
 /plugin install figma-svg-integration@agent-skills
+/plugin install functional-test-report@agent-skills
 ```
 
 Each skill is its own plugin, so you install only what you need. Update later with

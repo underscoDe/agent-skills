@@ -5,8 +5,8 @@
     "url": "https://github.com/underscoDe"
   },
   "metadata": {
-    "description": "Agent Skills by underscoDe for Claude Code: front-end integration, design-to-code and more.",
-    "version": "1.0.1"
+    "description": "Agent Skills by underscoDe for Claude Code: front-end integration, design-to-code, functional testing and more.",
+    "version": "1.1.0"
   },
   "plugins": [
     {
@@ -18,6 +18,16 @@
       "skills": ["./"],
       "category": "development",
       "keywords": ["figma", "svg", "design-to-code", "frontend", "pixel-perfect", "responsive"]
+    },
+    {
+      "name": "functional-test-report",
+      "description": "Runs a ticket's end-to-end functional tests in Claude Code's built-in browser, checks results against the API, then writes a condensed test report with screenshots and videos, ready to paste into a GitLab or GitHub ticket.",
+      "version": "1.0.0",
+      "source": "./skills/functional-test-report",
+      "strict": false,
+      "skills": ["./"],
+      "category": "testing",
+      "keywords": ["testing", "qa", "functional-testing", "test-report", "e2e", "browser", "screenshots"]
     }
   ]
 }
