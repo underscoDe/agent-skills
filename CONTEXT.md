@@ -6,7 +6,8 @@
   `functional-test-report-v1.0.0`, GitHub release with the skill zip. The "Validate skills"
   CI passes.
 - `functional-test-report` 1.1.0 (English translation, configurable report language) is
-  ready on `main`, not yet released.
+  released: commit `6017d0d`, tag `functional-test-report-v1.1.0`, GitHub release with the
+  skill zip. The CI passes.
 - `figma-svg-integration` 1.1.0 is unchanged. The catalog version in
   `.claude-plugin/marketplace.json` is now 1.1.1.
 
