@@ -43,7 +43,7 @@ const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 if (process.argv[2] === '--which') {
   const chrome = findChrome();
   if (!chrome) {
-    console.error('Chrome introuvable : installez Chrome/Chromium ou définissez CHROME=/chemin/vers/chrome');
+    console.error('Chrome not found: install Chrome/Chromium or set CHROME=/path/to/chrome');
     process.exit(1);
   }
   console.log(chrome);
@@ -52,12 +52,12 @@ if (process.argv[2] === '--which') {
 
 const [target, out, evalFile] = process.argv.slice(2);
 if (!target || !out) {
-  console.error('Usage : W=1440 H=900 node cdp.mjs <url|fichier> <sortie.png> [eval.js]');
+  console.error('Usage: W=1440 H=900 node cdp.mjs <url|file> <out.png> [eval.js]');
   process.exit(2);
 }
 const chromePath = findChrome();
 if (!chromePath) {
-  console.error('Chrome introuvable : installez Chrome/Chromium ou définissez CHROME=/chemin/vers/chrome');
+  console.error('Chrome not found: install Chrome/Chromium or set CHROME=/path/to/chrome');
   process.exit(1);
 }
 
@@ -104,11 +104,11 @@ try {
   for (let i = 0; i < 100 && !port; i++) {
     try { port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch { await sleep(100); }
   }
-  if (!port) throw new Error('Chrome ne répond pas (DevToolsActivePort absent)');
+  if (!port) throw new Error('Chrome is not responding (DevToolsActivePort missing)');
 
   const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
   const pageTarget = targets.find((t) => t.type === 'page');
-  if (!pageTarget) throw new Error('aucun onglet Chrome disponible');
+  if (!pageTarget) throw new Error('no Chrome tab available');
   ws = new WebSocket(pageTarget.webSocketDebuggerUrl);
   await new Promise((done, fail) => { ws.onopen = done; ws.onerror = fail; });
 
@@ -134,12 +134,12 @@ try {
     });
   const once = (method, ms) =>
     new Promise((done, fail) => {
-      const timer = setTimeout(() => fail(new Error(`${method} non reçu après ${ms} ms`)), ms);
+      const timer = setTimeout(() => fail(new Error(`${method} not received after ${ms} ms`)), ms);
       listeners.set(method, (params) => { clearTimeout(timer); listeners.delete(method); done(params); });
     });
   const evaluate = async (expression) => {
     const { result, exceptionDetails } = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
-    if (exceptionDetails) throw new Error(`Erreur JS : ${exceptionDetails.exception?.description ?? exceptionDetails.text}`);
+    if (exceptionDetails) throw new Error(`JS error: ${exceptionDetails.exception?.description ?? exceptionDetails.text}`);
     return result.value;
   };
 
@@ -147,7 +147,7 @@ try {
   await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 768 });
   const loaded = once('Page.loadEventFired', TIMEOUT);
   const { errorText } = await send('Page.navigate', { url });
-  if (errorText) throw new Error(`Navigation impossible vers ${url} : ${errorText}`);
+  if (errorText) throw new Error(`Cannot navigate to ${url}: ${errorText}`);
   await loaded;
 
   const isHtml = await evaluate('document.documentElement instanceof HTMLElement');
@@ -172,7 +172,7 @@ try {
   // An SVG document reports at least the viewport height: use the <svg> box instead
   const svgBox = isHtml ? null : await evaluate('(() => { const r = document.documentElement.getBoundingClientRect(); return { w: r.width, h: r.height }; })()');
   if (svgBox && Math.round(svgBox.w) !== W) {
-    console.error(`attention : le SVG fait ${Math.round(svgBox.w)} px de large, la fenêtre ${W} px (relancez avec W=${Math.round(svgBox.w)})`);
+    console.error(`warning: the SVG is ${Math.round(svgBox.w)} px wide, the viewport ${W} px (run again with W=${Math.round(svgBox.w)})`);
   }
   const height = Math.ceil(svgBox ? svgBox.h : cssContentSize.height);
   const chunks = [];
@@ -195,12 +195,12 @@ try {
     execFileSync('magick', [...parts, '-append', out]);
   }
   if (isHtml && Math.round(cssContentSize.width) > W) {
-    console.error(`attention : contenu plus large que la fenêtre (${Math.round(cssContentSize.width)} px > ${W} px)`);
+    console.error(`warning: content wider than the viewport (${Math.round(cssContentSize.width)} px > ${W} px)`);
   }
-  console.error(`${out} : ${W}×${height}`);
+  console.error(`${out}: ${W}×${height}`);
   await cleanup();
 } catch (error) {
-  console.error(`cdp.mjs : ${error.message}`);
+  console.error(`cdp.mjs: ${error.message}`);
   await cleanup();
   process.exit(1);
 }

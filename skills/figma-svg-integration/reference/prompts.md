@@ -1,47 +1,47 @@
-# Prompts types
+# Sample prompts
 
-Le skill se déclenche dès qu'un SVG Figma est fourni. Ces prompts précisent l'intention.
+The skill triggers as soon as a Figma SVG is provided. These prompts make the intent explicit.
 
-## Démarrer une intégration
+## Start an integration
 
 ```text
-/figma-svg-integration @~/maquettes/accueil.svg /
-Intègre cette page d'accueil. Ne commite rien.
+/figma-svg-integration @~/mockups/home.svg /
+Build this home page. Do not commit anything.
 ```
 
-## Ajouter une page qui ressemble à une page existante
+## Add a page that looks like an existing one
 
 ```text
-@~/maquettes/recette-2.svg suit la même structure que la page /recettes/recette-1.
-Ajoute seulement les données et les images, sans nouveau composant sauf si la maquette
-introduit un bloc inédit (dis-le moi avant).
+@~/mockups/recipe-2.svg follows the same structure as the /recipes/recipe-1 page.
+Only add the data and the images, with no new component unless the mockup
+introduces a new block (tell me before).
 ```
 
-## Corriger un écart précis
+## Fix a specific gap
 
 ```text
-Sur /recettes/recette-1, la section « Ingrédients » est 24 px plus haute que dans la maquette
-@~/maquettes/recette-1.svg. Compare cette section seule (check.sh --region) et corrige l'écart.
+On /recipes/recipe-1, the "Ingredients" section is 24 px taller than in the mockup
+@~/mockups/recipe-1.svg. Compare this section alone (check.sh --region) and fix the gap.
 ```
 
-## Contrôle responsive seul
+## Responsive check only
 
 ```text
-Lance le contrôle responsive du skill figma-svg-integration sur /recettes/recette-1 :
-375, 768, 1024, 1280, débordements et planche-contact.
+Run the figma-svg-integration responsive check on /recipes/recipe-1:
+375, 768, 1024, 1280, overflows and contact sheet.
 ```
 
-## Poser les fondations avec le MCP Figma (si le quota le permet)
+## Lay the foundations with the Figma MCP (if the quota allows)
 
 ```text
-Avec le MCP Figma, récupère les variables de ce frame : <lien Figma>.
-Reporte couleurs, typographies et espacements dans les tokens du projet.
-Un seul appel get_variable_defs, puis arrête-toi et montre-moi le résultat.
+With the Figma MCP, get the variables of this frame: <Figma link>.
+Map colors, typography and spacing to the project's tokens.
+A single get_variable_defs call, then stop and show me the result.
 ```
 
-## Fin de session
+## End of session
 
 ```text
-Fais le rapport de fin du skill : écart final, fichiers, images et poids,
-coquilles corrigées, TODO restants, résultats des checks.
+Write the skill's final report: final gap, files, images and weight,
+typos fixed, remaining TODOs, check results.
 ```

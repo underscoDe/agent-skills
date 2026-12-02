@@ -91,10 +91,10 @@ def main():
             fill = (re.search(r'\bfill="([^"]+)"', attrs) or [None, "-"])[1]
             stroke = (re.search(r'\bstroke="([^"]+)"', attrs) or [None, ""])[1]
             print(f"{tag:7} {b[2] - b[0]:7.1f}×{b[3] - b[1]:<7.1f} @{b[0]:.1f},{b[1]:.1f}  fill={fill}{' stroke=' + stroke if stroke else ''}")
-        print(f"{len(kept)} formes dans la zone ({skipped} formes ignorées dans le fichier : transform ou commandes relatives)")
+        print(f"{len(kept)} shapes in the region ({skipped} shapes skipped in the file: transform or relative commands)")
         return
     if not kept:
-        print("aucune forme entièrement dans la zone", file=sys.stderr)
+        print("no shape entirely inside the region", file=sys.stderr)
         sys.exit(1)
     vx, vy, vw, vh = box[0], box[1], box[2] - box[0], box[3] - box[1]
     defs = referenced_defs(svg, [attrs for _, attrs, _ in kept])
@@ -103,7 +103,7 @@ def main():
     with open(args.out, "w", encoding="utf-8") as out:
         out.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vx:g} {vy:g} {vw:g} {vh:g}" '
                   f'width="{vw:g}" height="{vh:g}" fill="none">\n{body}\n{defs_block}</svg>\n')
-    print(f"{args.out} : {len(kept)} formes, {vw:g}×{vh:g} @{vx:g},{vy:g}" + (f", {len(defs)} dégradés" if defs else ""))
+    print(f"{args.out}: {len(kept)} shapes, {vw:g}×{vh:g} @{vx:g},{vy:g}" + (f", {len(defs)} gradients" if defs else ""))
 
 
 if __name__ == "__main__":

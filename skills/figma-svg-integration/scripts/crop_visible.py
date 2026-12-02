@@ -30,14 +30,14 @@ def main():
     svg_path = Path(args.svg)
     raws = sorted((svg_path.parent / "raw").glob(f"{args.image_id}.*"))
     if not raws:
-        sys.exit(f"image brute introuvable : {svg_path.parent / 'raw' / args.image_id}.*")
+        sys.exit(f"raw image not found: {svg_path.parent / 'raw' / args.image_id}.*")
     boxes = painted_boxes(svg_path.read_text(encoding="utf-8")).get(args.image_id, [])
     if len(boxes) <= args.box:
-        sys.exit(f"{args.image_id} : {len(boxes)} boîte(s) peinte(s), --box {args.box} impossible")
+        sys.exit(f"{args.image_id}: {len(boxes)} painted box(es), --box {args.box} out of range")
     box = boxes[args.box]
     if box["rotate"] is not None:
-        sys.exit(f"{args.image_id} : boîte tournée de {box['rotate']}° autour de son coin haut-gauche ; "
-                 "garde l'image entière et reproduis la rotation en CSS (origin-top-left)")
+        sys.exit(f"{args.image_id}: box rotated by {box['rotate']}° around its top-left corner; "
+                 "keep the whole image and reproduce the rotation in CSS (origin-top-left)")
 
     cx, cy, cw, ch = args.clip or (box["x"], box["y"], box["w"], box["h"])
     to_px = lambda x: ((x - box["x"]) / box["w"] - box["tx"]) / box["sx"]  # noqa: E731
@@ -47,7 +47,7 @@ def main():
     size = f"{round(cw * args.scale)}x{round(ch * args.scale)}"
     subprocess.run(["magick", str(raws[0]), "-crop", geometry, "+repage", "-resize", f"{size}!",
                     "-quality", str(args.quality), args.out], check=True)
-    print(f"{args.out} : {size} (zone {cw:g}×{ch:g}@{cx:g},{cy:g}, boîte {box['w']:g}×{box['h']:g}@{box['x']:g},{box['y']:g})")
+    print(f"{args.out}: {size} (region {cw:g}×{ch:g}@{cx:g},{cy:g}, box {box['w']:g}×{box['h']:g}@{box['x']:g},{box['y']:g})")
 
 
 if __name__ == "__main__":

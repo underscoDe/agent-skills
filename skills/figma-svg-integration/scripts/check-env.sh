@@ -7,8 +7,8 @@ missing=()
 
 if command -v node >/dev/null; then
   major=$(node -p 'process.versions.node.split(".")[0]')
-  if [ "$major" -ge 22 ]; then echo "node $(node -v)"; else missing+=("Node >= 22 (trouvé $(node -v), WebSocket natif requis)"); fi
-  if chrome=$(node "$here/cdp.mjs" --which 2>/dev/null); then echo "chrome $chrome"; else missing+=("Chrome/Chromium (ou CHROME=/chemin)"); fi
+  if [ "$major" -ge 22 ]; then echo "node $(node -v)"; else missing+=("Node >= 22 (found $(node -v), native WebSocket required)"); fi
+  if chrome=$(node "$here/cdp.mjs" --which 2>/dev/null); then echo "chrome $chrome"; else missing+=("Chrome/Chromium (or CHROME=/path)"); fi
 else
   missing+=("Node >= 22")
 fi
@@ -18,19 +18,19 @@ if command -v python3 >/dev/null; then echo "$(python3 --version)"; else missing
 if command -v magick >/dev/null; then
   echo "$(magick -version | head -1 | cut -d' ' -f2-3)"
 else
-  missing+=("ImageMagick 7 (commande magick)")
+  missing+=("ImageMagick 7 (magick command)")
 fi
 
 if [ $# -ge 1 ]; then
   if node -e 'fetch(process.argv[1], { signal: AbortSignal.timeout(10000) }).then(() => process.exit(0), () => process.exit(1))' "$1" 2>/dev/null; then
-    echo "serveur de dev $1 : répond"
+    echo "dev server $1: responding"
   else
-    missing+=("serveur de dev joignable sur $1 (lancez-le)")
+    missing+=("dev server reachable at $1 (start it)")
   fi
 fi
 
 if [ ${#missing[@]} -gt 0 ]; then
-  printf 'MANQUANT : %s\n' "${missing[@]}" >&2
+  printf 'MISSING: %s\n' "${missing[@]}" >&2
   exit 1
 fi
-echo "environnement OK"
+echo "environment OK"

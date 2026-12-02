@@ -53,12 +53,12 @@ def annotate(pairs):
     rows, previous_drift = [], 0
     for a, b in pairs:
         if not (a and b):
-            rows.append((a, b, None, None, f"bande {'absente de la page' if a else 'en trop dans la page'}"))
+            rows.append((a, b, None, None, f"band {'missing from the page' if a else 'extra in the page'}"))
             continue
         drift, dh = b["y0"] - a["y0"], b["h"] - a["h"]
-        flag = "<-- hauteur" if abs(dh) > TOLERANCE else ""
+        flag = "<-- height" if abs(dh) > TOLERANCE else ""
         if abs(drift - previous_drift) > TOLERANCE:
-            flag += f"{'  ' if flag else ''}<-- espace au-dessus {drift - previous_drift:+d}"
+            flag += f"{'  ' if flag else ''}<-- space above {drift - previous_drift:+d}"
         previous_drift = drift
         rows.append((a, b, dh, drift, flag))
     return rows
@@ -151,10 +151,10 @@ def main():
         summary["pairs"] = [{"mockup": a, "page": b} for a, b, *_ in rows]
     else:
         if width_a != width_b:
-            print(f"attention : largeurs différentes (maquette {width_a}, page {width_b})")
+            print(f"warning: different widths (mockup {width_a}, page {width_b})")
         if args.region:
-            print("zone {2}×{3}@{0},{1} : y relatifs à la zone".format(*args.region))
-        print(f"{'maquette':<32}| {'page':<32}| Δh    dérive")
+            print("region {2}×{3}@{0},{1}: y relative to the region".format(*args.region))
+        print(f"{'mockup':<32}| {'page':<32}| Δh    drift")
         for a, b, dh, drift, flag in rows:
             if args.brief and not flag:
                 continue
@@ -163,20 +163,20 @@ def main():
             else:
                 print(f"{fmt(a):<32}| {fmt(b):<32}| {dh:+5d} {drift:+6d}{'  ' + flag if flag else ''}")
         if not args.region:
-            print(f"hauteur maquette {height_a}, page {height_b} : écart total {delta:+d} px ({summary['delta_percent']} %)")
-        print(f"{summary['flagged']} bandes de hauteur différente, {summary['unmatched']} bandes non appariées")
+            print(f"mockup height {height_a}, page {height_b}: total difference {delta:+d} px ({summary['delta_percent']} %)")
+        print(f"{summary['flagged']} bands with a different height, {summary['unmatched']} unmatched bands")
         if not args.region and summary["delta_percent"] is not None and abs(summary["delta_percent"]) > 1:
-            print("écart > 1 % : erreur de structure probable (section manquante, image mal dimensionnée, police)")
+            print("difference > 1 %: likely structural error (missing section, wrongly sized image, font)")
 
     if args.pairs:
         (wa, ha), (wb, hb) = image_size(args.mockup), image_size(args.page)
         summary["pair_files"] = write_pairs(args.mockup, args.page, args.pairs, args.slice, max(wa, wb), max(ha, hb))
         if not args.json:
-            print(f"{len(summary['pair_files'])} paires maquette | page dans {args.pairs}")
+            print(f"{len(summary['pair_files'])} mockup | page pairs in {args.pairs}")
     if args.zoom:
         summary["zoom_files"] = write_zooms(args.mockup, args.page, args.zoom, Path(args.page).parent)
         if not args.json:
-            print("zooms (maquette au-dessus, page en dessous) : " + ", ".join(summary["zoom_files"]))
+            print("zooms (mockup above, page below): " + ", ".join(summary["zoom_files"]))
     if args.json:
         json.dump(summary, sys.stdout)
         print()

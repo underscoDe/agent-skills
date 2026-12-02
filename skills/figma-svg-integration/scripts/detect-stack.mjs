@@ -64,7 +64,7 @@ function findFiles(dir, test, limit = 3, found = []) {
 
 const pkgText = read('package.json');
 if (!pkgText) {
-  console.log(JSON.stringify({ root, packageJson: false, note: 'pas de package.json : stack non JavaScript ou HTML statique, demander au développeur' }, null, 2));
+  console.log(JSON.stringify({ root, packageJson: false, note: 'no package.json: non-JavaScript stack or static HTML, ask the developer' }, null, 2));
   process.exit(0);
 }
 const pkg = JSON.parse(pkgText);
@@ -119,7 +119,7 @@ const result = {
   tailwind: tailwindVersion ? { version: tailwindVersion, config: tailwindConfig, cssEntry } : null,
   uiLibraries: UI_LIBS.filter(([name]) => dep(name)).map(([, label]) => label).concat(has('components.json') ? ['shadcn'] : []),
   imageComponent: frameworkName === 'next' ? 'next/image' : frameworkName === 'astro' ? 'astro:assets' : dep('@nuxt/image') ? '@nuxt/image' : null,
-  staticDir: staticDir && has(staticDir) ? staticDir : staticDir ? `${staticDir} (à créer)` : null,
+  staticDir: staticDir && has(staticDir) ? staticDir : staticDir ? `${staticDir} (to create)` : null,
   dev: devScript ? { command: run(scripts.dev ? 'dev' : scripts.start ? 'start' : 'serve'), port, url: port ? `http://localhost:${port}` : null } : null,
   checks: {
     lint: scripts.lint ? run('lint') : null,
@@ -129,7 +129,7 @@ const result = {
       : null,
     // Without a config, prettier --write reformats everything with its defaults
     prettier: dep('prettier') || PRETTIER_CONFIGS.some((file) => has(file)) || pkg.prettier
-      ? { config: PRETTIER_CONFIGS.find((file) => has(file)) ?? (pkg.prettier ? 'package.json' : null), command: `${exec('prettier')} --write <fichiers modifiés>` }
+      ? { config: PRETTIER_CONFIGS.find((file) => has(file)) ?? (pkg.prettier ? 'package.json' : null), command: `${exec('prettier')} --write <changed files>` }
       : null,
   },
   // Never run by the skill: handed to the developer

@@ -79,9 +79,9 @@ def main():
     previous_end = -1
     for band in bands:
         gap = band["y0"] - previous_end - 1
-        print(f"y{band['y0']}-{band['y1']}  h{band['h']}  x{band['x0']}-{band['x1']}  (espace au-dessus {gap})")
+        print(f"y{band['y0']}-{band['y1']}  h{band['h']}  x{band['x0']}-{band['x1']}  (space above {gap})")
         previous_end = band["y1"]
-    print(f"{len(bands)} bandes, largeur {width}, hauteur totale {height}")
+    print(f"{len(bands)} bands, width {width}, total height {height}")
 
 
 if __name__ == "__main__":

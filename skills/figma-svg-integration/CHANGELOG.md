@@ -1,34 +1,47 @@
 # Changelog
 
+## 1.2.0 — 2026-12-02
+
+### Changed
+
+- The skill is now entirely in English: `SKILL.md`, README, changelog, references, and the
+  scripts' comments, help texts and messages.
+- `reference/pieges.md` is renamed `reference/pitfalls.md`.
+- Output names in the work folder are now in English: `mockup.png`, `mockup.bands.txt`,
+  `slices/slice-<y>.png`, `image-sheet.png`, `colors.txt`, `pairs/` and, for `responsive.sh`,
+  `contact-sheet.png`.
+- Verdicts and flags are now in English: `TO CHECK`, `OVERFLOW`, "cropped", "rotated",
+  `<-- space above`, `<-- height`. The JSON keys returned by `overflow.js` are now `width`,
+  `offenders` and `clipped`.
+
 ## 1.1.0 — 2026-11-28
 
-### Ajouté
+### Added
 
-- `prepare.sh` : la phase 1 en une commande (images, rendu, bandes, tranches, planche des
-  images, couleurs, détection des textes vectorisés).
-- `check.sh` : la boucle de la phase 4 en une commande (capture à la largeur de la maquette,
-  comparaison réduite aux lignes marquées, paires).
-- `compare.py` : options `--brief`, `--region` (comparer une zone ou une colonne seule) et
-  `--zoom` (maquette au-dessus de la page, en 2×).
-- `responsive.sh` : verdict « À VÉRIFIER » quand un contenu est coupé par un parent en
-  `overflow-x: hidden/clip` (une grille trop large passait pour « OK »).
-- `SKILL.md` : section « Aller vite », phase 0 en une commande, `prepare.sh` lancé en
-  arrière-plan pendant la question groupée, estimation des tailles de police par la largeur.
+- `prepare.sh`: phase 1 in one command (images, render, bands, slices, image contact sheet,
+  colors, outlined-text detection).
+- `check.sh`: the phase 4 loop in one command (capture at the mockup width, comparison reduced
+  to flagged lines, pairs).
+- `compare.py`: `--brief`, `--region` (compare one area or column alone) and `--zoom` (mockup
+  above the page, at 2×) options.
+- `responsive.sh`: a "to check" verdict when content is cut off by a parent with
+  `overflow-x: hidden/clip` (an over-wide grid used to pass as "OK").
+- `SKILL.md`: "Go fast" section, phase 0 in one command, `prepare.sh` started in the background
+  during the grouped question, font size estimation from text width.
 - `README.md`, `CHANGELOG.md`.
 
-### Corrigé
+### Fixed
 
-- Paires `maquette | page` et planche responsive : le séparateur était inséré au milieu de
-  chaque image au lieu d'entre les deux.
-- `cdp.mjs` : faux avertissement « contenu plus large que la fenêtre » sur les SVG ; Chrome
-  arrêté proprement sur Ctrl+C.
-- `extract_images.py` : une image intégrée illisible par ImageMagick ne fait plus échouer
-  l'extraction.
-- `vectors.py` : un `<path>` sans attribut `d` ne fait plus échouer la recherche.
-- `check-env.sh` : test du serveur de dev sans dépendre de `curl`.
+- `mockup | page` pairs and the responsive contact sheet: the separator was inserted in the
+  middle of each image instead of between the two.
+- `cdp.mjs`: false "content wider than the window" warning on SVGs; Chrome stopped cleanly on
+  Ctrl+C.
+- `extract_images.py`: an embedded image ImageMagick cannot read no longer makes the extraction
+  fail.
+- `vectors.py`: a `<path>` without a `d` attribute no longer makes the search fail.
+- `check-env.sh`: dev server check without depending on `curl`.
 
 ## 1.0.0 — 2026-11-09
 
-Première version : extraction des images, rendu Chrome headless, bandes, comparaison,
-recadrage des images, extraction d'icônes, rendu de zone, responsive, détection de stack,
-auto-test.
+First version: image extraction, headless Chrome render, bands, comparison, image cropping,
+icon extraction, area rendering, responsive, stack detection, self-test.

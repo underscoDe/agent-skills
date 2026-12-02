@@ -1,5 +1,5 @@
 // Horizontal overflow check, evaluated in the page by cdp.mjs.
-// fautifs: elements making the page scroll sideways; masques: elements cut by an ancestor's
+// offenders: elements making the page scroll sideways; clipped: elements cut by an ancestor's
 // overflow-x. Decorative elements (aria-hidden) are ignored.
 (() => {
   const viewport = document.documentElement.clientWidth;
@@ -23,9 +23,9 @@
   const visible = overflowing.filter((el) => !isClipped(el));
   const hidden = overflowing.filter((el) => isClipped(el) && getComputedStyle(el).position !== 'absolute');
   return {
-    largeur: viewport,
+    width: viewport,
     scrollWidth: document.documentElement.scrollWidth,
-    fautifs: outermost(visible).slice(0, 8).map(describe),
-    masques: outermost(hidden).slice(0, 8).map(describe),
+    offenders: outermost(visible).slice(0, 8).map(describe),
+    clipped: outermost(hidden).slice(0, 8).map(describe),
   };
 })()

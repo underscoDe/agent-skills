@@ -86,7 +86,7 @@ def main():
     for entry in images:
         entry["natural"] = natural_size(out / entry["raw"])
         if entry["natural"] is None:
-            print(f"{entry['id']} : format illisible par ImageMagick, copié tel quel dans raw/", file=sys.stderr)
+            print(f"{entry['id']}: format unreadable by ImageMagick, copied as is to raw/", file=sys.stderr)
             entry["displayed"] = []
             continue
         entry["displayed"] = [
@@ -113,20 +113,20 @@ def main():
             continue
         shown = ", ".join(
             f"{b['w']}×{b['h']}@{b['x']},{b['y']}"
-            + (f" tournée {b['rotate']:g}°" if b["rotate"] is not None else "")
-            + (" recadrée" if b["cropped"] else "")
+            + (f" rotated {b['rotate']:g}°" if b["rotate"] is not None else "")
+            + (" cropped" if b["cropped"] else "")
             for b in e["displayed"]
-        ) or "taille affichée inconnue"
-        dup = f"  (+{len(e['duplicates'])} doublons)" if e["duplicates"] else ""
-        webp = f"{e['webp']} {e['webp_size'][0]}×{e['webp_size'][1]} {e['bytes_webp'] // 1024} Ko" if "webp" in e else "vectoriel"
-        print(f"{e['id']}: {e['natural'][0]}×{e['natural'][1]} {e['bytes_raw'] // 1024} Ko -> {webp} | affichée {shown}{dup}")
+        ) or "displayed size unknown"
+        dup = f"  (+{len(e['duplicates'])} duplicates)" if e["duplicates"] else ""
+        webp = f"{e['webp']} {e['webp_size'][0]}×{e['webp_size'][1]} {e['bytes_webp'] // 1024} KB" if "webp" in e else "vector"
+        print(f"{e['id']}: {e['natural'][0]}×{e['natural'][1]} {e['bytes_raw'] // 1024} KB -> {webp} | displayed {shown}{dup}")
     flagged = [b for e in images for b in e["displayed"] if b["rotate"] is not None or b["cropped"]]
     if flagged:
-        print("boîtes « recadrée » : crop_visible.py ; boîtes « tournée » : rotation CSS autour du coin haut-gauche")
-    print(f"{len(images)} images uniques, {total_raw // 1024} Ko -> {total_webp // 1024} Ko en WebP q{args.quality}")
-    print(f"SVG allégé : {out / 'mockup-light.svg'} ({(out / 'mockup-light.svg').stat().st_size // 1024} Ko)")
+        print("\"cropped\" boxes: crop_visible.py; \"rotated\" boxes: CSS rotation around the top-left corner")
+    print(f"{len(images)} unique images, {total_raw // 1024} KB -> {total_webp // 1024} KB as WebP q{args.quality}")
+    print(f"Light SVG: {out / 'mockup-light.svg'} ({(out / 'mockup-light.svg').stat().st_size // 1024} KB)")
     if not images:
-        print("aucune image base64 trouvée", file=sys.stderr)
+        print("no base64 image found", file=sys.stderr)
 
 
 if __name__ == "__main__":

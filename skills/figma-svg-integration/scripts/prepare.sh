@@ -1,49 +1,49 @@
 #!/usr/bin/env bash
 # Phase 1 in one command. Usage: prepare.sh <mockup.svg> <work_dir> [width (default: SVG width)]
-# Writes images/, maquette.png, maquette.bands.txt, tranches/, planche-images.png, couleurs.txt.
+# Writes images/, mockup.png, mockup.bands.txt, slices/, image-sheet.png, colors.txt.
 set -euo pipefail
 
 if [ $# -lt 2 ]; then
-  echo "Usage : prepare.sh <maquette.svg> <dossier_de_travail> [largeur]" >&2
+  echo "Usage: prepare.sh <mockup.svg> <work_dir> [width]" >&2
   exit 2
 fi
 svg=$1
 out=$2
 here=$(cd "$(dirname "$0")" && pwd)
-[ -f "$svg" ] || { echo "SVG introuvable : $svg" >&2; exit 2; }
-mkdir -p "$out/tranches"
+[ -f "$svg" ] || { echo "SVG not found: $svg" >&2; exit 2; }
+mkdir -p "$out/slices"
 
 width=${3:-$(head -c 2000 "$svg" | grep -o '<svg[^>]*' | grep -o ' width="[0-9.]*"' | head -1 | grep -o '[0-9.]*' || true)}
 width=${width%.*}
-[ -n "$width" ] || { echo "largeur introuvable dans le SVG : passez-la en 3e argument" >&2; exit 2; }
+[ -n "$width" ] || { echo "width not found in the SVG: pass it as the 3rd argument" >&2; exit 2; }
 
 echo "== images"
 python3 "$here/extract_images.py" "$svg" "$out/images" | tail -n 40
 light="$out/images/mockup-light.svg"
 
-echo "== rendu ($width px)"
-W=$width node "$here/cdp.mjs" "$light" "$out/maquette.png"
-python3 "$here/bands.py" "$out/maquette.png" >"$out/maquette.bands.txt"
-tail -1 "$out/maquette.bands.txt"
+echo "== render ($width px)"
+W=$width node "$here/cdp.mjs" "$light" "$out/mockup.png"
+python3 "$here/bands.py" "$out/mockup.png" >"$out/mockup.bands.txt"
+tail -1 "$out/mockup.bands.txt"
 
-height=$(magick identify -format '%h' "$out/maquette.png")
-rm -f "$out"/tranches/tranche-*.png
+height=$(magick identify -format '%h' "$out/mockup.png")
+rm -f "$out"/slices/slice-*.png
 for ((y = 0; y < height; y += 1000)); do
-  magick "$out/maquette.png" -crop "${width}x1000+0+$y" +repage "$out/tranches/tranche-$y.png"
+  magick "$out/mockup.png" -crop "${width}x1000+0+$y" +repage "$out/slices/slice-$y.png"
 done
-echo "$(ls "$out"/tranches | wc -l | tr -d ' ') tranches de 1000 px dans $out/tranches"
+echo "$(ls "$out"/slices | wc -l | tr -d ' ') slices of 1000 px in $out/slices"
 
 if compgen -G "$out/images/raw/*" >/dev/null; then
-  magick montage -label '%t' "$out"/images/raw/* -tile 8x -geometry 150x150+6+6 "$out/planche-images.png"
-  echo "planche des images : $out/planche-images.png"
+  magick montage -label '%t' "$out"/images/raw/* -tile 8x -geometry 150x150+6+6 "$out/image-sheet.png"
+  echo "image sheet: $out/image-sheet.png"
 fi
 
-grep -o 'fill="#[0-9A-Fa-f]\{6\}"' "$light" | grep -o '#[0-9A-Fa-f]*' | tr 'a-f' 'A-F' | sort | uniq -c | sort -rn | head -20 >"$out/couleurs.txt" || true
-echo "couleurs les plus utilisées ($out/couleurs.txt) : $(head -8 "$out/couleurs.txt" | awk '{printf "%s ", $2}')"
+grep -o 'fill="#[0-9A-Fa-f]\{6\}"' "$light" | grep -o '#[0-9A-Fa-f]*' | tr 'a-f' 'A-F' | sort | uniq -c | sort -rn | head -20 >"$out/colors.txt" || true
+echo "most used colors ($out/colors.txt): $(head -8 "$out/colors.txt" | awk '{printf "%s ", $2}')"
 
 texts=$(grep -c '<text' "$light" || true)
 if [ "$texts" = 0 ]; then
-  echo "textes vectorisés (aucun <text>) : lisez-les sur les tranches"
+  echo "texts converted to outlines (no <text>): read them on the slices"
 else
-  echo "$texts éléments <text> ; polices : $(grep -o 'font-family="[^"]*"' "$light" | sort -u | tr '\n' ' ')"
+  echo "$texts <text> elements; fonts: $(grep -o 'font-family="[^"]*"' "$light" | sort -u | tr '\n' ' ')"
 fi
