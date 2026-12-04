@@ -10,6 +10,41 @@ Values in angle brackets come from the project config:
 
 If the app authenticates with a cookie, remove the `Authorization` header and add `credentials: 'include'` to the `fetch` calls.
 
+## discover
+
+Finds candidates for a missing config, from a signed-in page that has loaded data. Returns names and URLs only: never the value of a storage key. Every result is to be confirmed by the user.
+
+```js
+const deadline = Date.now() + 38000;
+// Unlike the network tab, resource timing also lists calls to an API on another domain.
+const apiBases = [...new Set(performance.getEntriesByType('resource')
+  .filter((e) => e.initiatorType === 'fetch' || e.initiatorType === 'xmlhttprequest')
+  .map((e) => {
+    const url = new URL(e.name);
+    return url.origin + url.pathname.split('/').slice(0, 2).join('/');
+  }))];
+const looksLikeToken = (k) => /token|auth|jwt|session|bearer/i.test(k);
+const tokenKeys = {
+  localStorage: Object.keys(localStorage).filter(looksLikeToken),
+  sessionStorage: Object.keys(sessionStorage).filter(looksLikeToken),
+};
+const suffixes = ['/schema/?format=json', '/schema/', '/openapi.json', '/swagger.json', '/v3/api-docs', '/docs/openapi.json'];
+const roots = [...new Set(apiBases.flatMap((b) => [b, new URL(b).origin]))];
+const schemaUrls = [];
+let truncated = false;
+for (const r of roots) for (const s of suffixes) {
+  if (Date.now() > deadline) { truncated = true; break; }
+  try {
+    const res = await fetch(r + s, { signal: AbortSignal.timeout(4000) });
+    const head = (await res.text()).slice(0, 2000);
+    if (res.ok && /("(openapi|swagger)"\s*:|^\s*(openapi|swagger)\s*:)/m.test(head)) schemaUrls.push(r + s);
+  } catch {}
+}
+({ apiBases, tokenKeys, schemaUrls, truncated, cookieAuthLikely: !tokenKeys.localStorage.length && !tokenKeys.sessionStorage.length });
+```
+
+If `apiBases` is empty, open a page that loads data and run it again. If `truncated` is `true`, rerun it on the remaining roots. The authorization scheme (`Bearer` in most cases) is confirmed in the front end's code or with the user.
+
 ## schema
 
 Loads the OpenAPI schema and returns only the useful part. Adapt `needle` and `pick`.
